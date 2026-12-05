@@ -1,0 +1,74 @@
+[
+  {
+    "id": "sent_01",
+    "audio_file": "sent_01_hdfc.wav",
+    "voice": "en-IN-PrabhatNeural",
+    "sector": "banking_nbfc",
+    "text": "HDFC Bank reported Q3 FY26 PAT of ₹16,735 crore, up 11.5% YoY with NIM steady at 3.43%.",
+    "tts_text": "HDFC Bank reported Q3 F Y 26 PAT of rupees sixteen thousand seven hundred thirty five crore, up 11.5 percent Y o Y with NIM steady at 3.43 percent.",
+    "financial_terms": ["HDFC Bank", "Q3", "FY26", "PAT", "₹16,735 crore", "11.5%", "YoY", "NIM", "3.43%"]
+  },
+  {
+    "id": "sent_02",
+    "audio_file": "sent_02_ebitda.wav",
+    "voice": "en-IN-NeerjaNeural",
+    "sector": "consumer_auto",
+    "text": "Standalone EBITDA margin expanded 65 bps QoQ on lower raw material costs and better operating leverage.",
+    "tts_text": "Standalone EBITDA margin expanded 65 basis points Q o Q on lower raw material costs and better operating leverage.",
+    "financial_terms": ["EBITDA", "65 bps", "QoQ"]
+  },
+  {
+    "id": "sent_03",
+    "audio_file": "sent_03_capex.wav",
+    "voice": "en-IN-PrabhatNeural",
+    "sector": "consumer_auto",
+    "text": "Management guided for FY27 CAPEX of ₹2,400 crore, funded largely through internal accruals rather than debt.",
+    "tts_text": "Management guided for F Y 27 capex of rupees two thousand four hundred crore, funded largely through internal accruals rather than debt.",
+    "financial_terms": ["FY27", "CAPEX", "₹2,400 crore"]
+  },
+  {
+    "id": "sent_04",
+    "audio_file": "sent_04_gnpa.wav",
+    "voice": "en-IN-NeerjaNeural",
+    "sector": "banking_nbfc",
+    "text": "GNPA improved to 1.24% while NNPA stood at 0.31%, and CASA ratio held near 38%.",
+    "tts_text": "G N P A improved to 1.24 percent while N N P A stood at 0.31 percent, and CASA ratio held near 38 percent.",
+    "financial_terms": ["GNPA", "1.24%", "NNPA", "0.31%", "CASA", "38%"]
+  },
+  {
+    "id": "sent_05",
+    "audio_file": "sent_05_it_roce.wav",
+    "voice": "en-IN-PrabhatNeural",
+    "sector": "it_tech",
+    "text": "Compare TCS, Infosys, and KPIT Technologies on ROCE, EV/EBITDA, and 3-year revenue CAGR.",
+    "tts_text": "Compare TCS, Infosys, and K P I T Technologies on R O C E, E V by EBITDA, and 3 year revenue CAGR.",
+    "financial_terms": ["TCS", "Infosys", "KPIT Technologies", "ROCE", "EV/EBITDA", "CAGR"]
+  },
+  {
+    "id": "sent_06",
+    "audio_file": "sent_06_nifty.wav",
+    "voice": "en-IN-NeerjaNeural",
+    "sector": "consumer_auto",
+    "text": "Dixon Tech and Trent outperformed Nifty 50 despite FII outflows of ₹8,500 crore this week.",
+    "tts_text": "Dixon Tech and Trent outperformed Nifty 50 despite F I I outflows of rupees eight thousand five hundred crore this week.",
+    "financial_terms": ["Dixon Tech", "Trent", "Nifty 50", "FII", "₹8,500 crore"]
+  },
+  {
+    "id": "sent_07",
+    "audio_file": "sent_07_arpu.wav",
+    "voice": "en-IN-PrabhatNeural",
+    "sector": "banking_nbfc",
+    "text": "ARPU rose to ₹245 with AUM growth of 22% YoY for Bajaj Finserv and strong traction at M&M and L&T.",
+    "tts_text": "A R P U rose to rupees two hundred forty five with A U M growth of 22 percent Y o Y for Bajaj Finserv and strong traction at M and M and L and T.",
+    "financial_terms": ["ARPU", "₹245", "AUM", "22%", "YoY", "Bajaj Finserv", "M&M", "L&T"]
+  },
+  {
+    "id": "sent_08",
+    "audio_file": "sent_08_sebi.wav",
+    "voice": "en-IN-NeerjaNeural",
+    "sector": "banking_nbfc",
+    "text": "SEBI and RBI commentary impacted NBFC valuations, compressing P/E multiples across mid-cap lenders.",
+    "tts_text": "SEBI and R B I commentary impacted N B F C valuations, compressing P E multiples across mid-cap lenders.",
+    "financial_terms": ["SEBI", "RBI", "NBFC", "P/E"]
+  }
+]

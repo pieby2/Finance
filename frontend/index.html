@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InvestKode — Low-Latency Financial Voice ASR</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192234;
+      --border: #263249;
+      --text: #eef2f9;
+      --muted: #8b9bb4;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #ef4444;
+      --rose-soft: rgba(239, 68, 68, 0.14);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #131f35 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 22px 42px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #06111c;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-family: var(--mono);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.live { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .dot.warn { background: var(--amber); }
+    .dot.err { background: var(--rose); }
+
+    .grid-controls {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .grid-controls { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+    .card-title {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 150px;
+    }
+    .field label {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    select, input[type="file"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    select:focus { border-color: var(--blue); }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--emerald); color: #04150f; }
+    .btn-danger { background: var(--rose); color: #fff; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .meter-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--emerald));
+      transition: width 60ms linear;
+    }
+    .vad-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .vad-badge.speech {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 820px) {
+      .telemetry-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+    .metric-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .metric-target {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .metric-value {
+      font-family: var(--mono);
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text);
+    }
+    .metric-value.ok { color: var(--emerald); }
+    .metric-value.warn { color: var(--amber); }
+    .metric-value.bad { color: var(--rose); }
+    .metric-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-top: 2px;
+    }
+
+    .interim-panel {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.06), rgba(18, 24, 38, 0.9));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      min-height: 76px;
+    }
+    .interim-text {
+      font-size: 17px;
+      line-height: 1.55;
+      min-height: 28px;
+    }
+    .confirmed-part { color: var(--text); font-weight: 500; }
+    .speculative-part { color: var(--muted); font-style: italic; }
+    .placeholder-part { color: #5b6b84; font-size: 14px; }
+
+    .utterance-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .utterance-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--emerald);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .utterance-item.baseline {
+      border-left-color: var(--amber);
+    }
+    .utterance-final {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .utterance-raw {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-bottom: 6px;
+    }
+    .utterance-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .chip.fix {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .keyterms-wrap {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .term-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #b7c6dd;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--blue);
+      transition: width 80ms linear;
+    }
+    .tiny-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">IK</div>
+        <div>
+          <h1>InvestKode Financial Voice ASR</h1>
+          <div class="subtitle">Two-Stage Streaming Transcription + Context-Gated Indian Financial ITN</div>
+        </div>
+      </div>
+      <div class="status-pill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Initializing...</span>
+      </div>
+    </header>
+
+    <div class="grid-controls">
+      <div class="card">
+        <div class="card-title">
+          <span>Pipeline &amp; Live Microphone</span>
+          <span id="providerBadge" class="chip">Provider: auto</span>
+        </div>
+        <div class="control-row" style="margin-bottom: 10px;">
+          <div class="field">
+            <label for="modeSelect">Pipeline Mode</label>
+            <select id="modeSelect">
+              <option value="optimized" selected>Optimized (Keyterms + Financial ITN)</option>
+              <option value="baseline">Baseline (Raw ASR Only)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sectorSelect">Sector Keyterms (Live Swappable)</label>
+            <select id="sectorSelect">
+              <option value="all" selected>All Indian Equities</option>
+              <option value="banking_nbfc">Banking &amp; NBFCs</option>
+              <option value="it_tech">IT &amp; Tech</option>
+              <option value="consumer_auto">Consumer, Auto &amp; Infra</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="providerSelect">ASR Engine</label>
+            <select id="providerSelect">
+              <option value="auto" selected>Auto (Best Available)</option>
+              <option value="deepgram">Deepgram Nova-3</option>
+              <option value="sarvam">Sarvam Saaras v4</option>
+              <option value="local">Local (faster-whisper)</option>
+            </select>
+          </div>
+        </div>
+        <div class="control-row">
+          <button id="btnStartMic" class="btn-primary">Start Live Mic</button>
+          <button id="btnStopMic" class="btn-danger" disabled>Stop Stream</button>
+          <button id="btnFinalize" class="btn-secondary" disabled>Flush Utterance</button>
+          <button id="btnClear" class="btn-secondary">Clear Log</button>
+        </div>
+        <div class="meter-wrap">
+          <span class="vad-badge" id="vadBadge">IDLE</span>
+          <div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div>
+          <span class="chip" id="chunkCounter">0 chunks</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Replay Audio File as Live Stream (50ms PCM16)</span>
+          <span id="replayDuration" class="chip">0.00s / 0.00s</span>
+        </div>
+        <div class="control-row" style="margin-bottom: 10px;">
+          <div class="field">
+            <label for="sampleSelect">Evaluation Sentence (.wav)</label>
+            <select id="sampleSelect"></select>
+          </div>
+          <div class="field">
+            <label for="fileUpload">Or Upload Custom (.wav / .mp3)</label>
+            <input type="file" id="fileUpload" accept=".wav,.mp3,.m4a,.ogg,.flac" />
+          </div>
+        </div>
+        <div class="control-row">
+          <button id="btnReplay" class="btn-primary">Replay as Live Stream</button>
+          <label class="tiny-check">
+            <input type="checkbox" id="chkPlayLocal" checked />
+            Play audio locally while streaming
+          </label>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="replayProgress"></div></div>
+      </div>
+    </div>
+
+    <div class="telemetry-grid">
+      <div class="metric-card">
+        <div class="metric-label">
+          <span>Interim Latency</span>
+          <span class="metric-target">&lt; 500–800 ms</span>
+        </div>
+        <div class="metric-value" id="mInterim">-- ms</div>
+        <div class="metric-sub" id="mInterimSub">Speech onset to 1st partial</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">
+          <span>Finalization Latency</span>
+          <span class="metric-target">&lt; 1,500 ms</span>
+        </div>
+        <div class="metric-value" id="mFinal">-- ms</div>
+        <div class="metric-sub" id="mFinalSub">End-of-speech to normalized final</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">
+          <span>Post-Process Overhead</span>
+          <span class="metric-target">&lt; 100 ms</span>
+        </div>
+        <div class="metric-value" id="mPost">-- ms</div>
+        <div class="metric-sub" id="mPostSub">Context-gated phonetic + ITN</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">
+          <span>Cursor Lag (X − Y)</span>
+          <span class="metric-target">Stability</span>
+        </div>
+        <div class="metric-value" id="mCursor">-- ms</div>
+        <div class="metric-sub" id="mStabilitySub">LocalAgreement stability: --%</div>
+      </div>
+    </div>
+
+    <div class="interim-panel">
+      <div class="card-title" style="margin-bottom: 6px;">
+        <span>Stage 1 — Live Interim Stream (LocalAgreement-2)</span>
+        <span class="chip">Solid = Confirmed | Italic = Speculative</span>
+      </div>
+      <div class="interim-text" id="interimBox">
+        <span class="placeholder-part">Start live mic or replay an evaluation clip to view streaming interim hypotheses...</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Stage 2 — Normalized Finalized Transcripts</span>
+        <button id="btnCopy" class="btn-secondary" style="padding: 4px 10px; font-size: 11.5px;">Copy Final Text</button>
+      </div>
+      <div class="utterance-list" id="utteranceList"></div>
+      <div class="card-title" style="margin-top: 16px; margin-bottom: 6px;">
+        <span>Active ASR Keyterms (<span id="keytermCount">0</span>)</span>
+        <span class="chip" id="sectorBadge">sector: all</span>
+      </div>
+      <div class="keyterms-wrap" id="keytermsWrap"></div>
+    </div>
+  </div>
+
+  <audio id="localAudioPlayer" style="display:none;"></audio>
+
+  <script>
+    const TARGET_RATE = 16000;
+    const CHUNK_SAMPLES = 800; // 50 ms at 16 kHz
+
+    let ws = null;
+    let audioCtx = null;
+    let micStream = null;
+    let workletNode = null;
+    let scriptNode = null;
+    let chunkCount = 0;
+    let uploadedFileId = null;
+    let uploadedObjectUrl = null;
+    let isStreaming = false;
+    let pcmCarry = [];
+
+    const el = (id) => document.getElementById(id);
+
+    function setStatus(state, text) {
+      const dot = el("statusDot");
+      dot.className = "dot " + (state === "live" ? "live" : state === "warn" ? "warn" : state === "err" ? "err" : "");
+      el("statusText").textContent = text;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function colorMetric(node, value, okMax, warnMax) {
+      node.classList.remove("ok", "warn", "bad");
+      if (value == null || Number.isNaN(value)) return;
+      node.classList.add(value <= okMax ? "ok" : value <= warnMax ? "warn" : "bad");
+    }
+
+    async function loadHealthAndSamples() {
+      try {
+        const [hRes, sRes] = await Promise.all([fetch("/api/health"), fetch("/api/samples")]);
+        const health = await hRes.json();
+        const samplesData = await sRes.json();
+
+        el("providerBadge").textContent = `Default: ${health.default_provider}`;
+        setStatus("ready", `Ready (${health.default_provider})`);
+
+        const sel = el("sampleSelect");
+        sel.innerHTML = "";
+        (samplesData.samples || []).forEach((s) => {
+          const opt = document.createElement("option");
+          opt.value = s.id;
+          const label = s.text.length > 62 ? `${s.text.slice(0, 62)}...` : s.text;
+          opt.textContent = `${s.id}: ${label}`;
+          if (!s.available) opt.disabled = true;
+          sel.appendChild(opt);
+        });
+      } catch (err) {
+        setStatus("err", "Backend unreachable");
+      }
+      await refreshKeyterms(el("sectorSelect").value);
+    }
+
+    async function refreshKeyterms(sector) {
+      el("sectorBadge").textContent = `sector: ${sector}`;
+      const res = await fetch(`/api/keyterms?sector=${encodeURIComponent(sector)}`);
+      const data = await res.json();
+      el("keytermCount").textContent = data.count;
+      el("keytermsWrap").innerHTML = (data.terms || [])
+        .map((t) => `<span class="term-pill">${escapeHtml(t)}</span>`)
+        .join("");
+    }
+
+    function openWebSocket() {
+      return new Promise((resolve, reject) => {
+        const mode = el("modeSelect").value;
+        const sector = el("sectorSelect").value;
+        const provider = el("providerSelect").value;
+        const proto = location.protocol === "https:" ? "wss" : "ws";
+        const url = `${proto}://${location.host}/ws/transcribe?mode=${encodeURIComponent(mode)}&sector=${encodeURIComponent(sector)}&provider=${encodeURIComponent(provider)}`;
+        ws = new WebSocket(url);
+        ws.binaryType = "arraybuffer";
+
+        ws.onopen = () => {
+          setStatus("live", `Connected (${mode} / ${sector})`);
+          el("btnStopMic").disabled = false;
+          el("btnFinalize").disabled = false;
+          resolve(ws);
+        };
+        ws.onerror = (e) => {
+          setStatus("err", "WebSocket error");
+          reject(e);
+        };
+        ws.onclose = () => {
+          if (isStreaming) stopAllStreams(false);
+          setStatus("ready", "Stream closed");
+          el("btnStopMic").disabled = true;
+          el("btnFinalize").disabled = true;
+        };
+        ws.onmessage = (evt) => handleServerEvent(JSON.parse(evt.data));
+      });
+    }
+
+    function handleServerEvent(msg) {
+      if (msg.type === "status") {
+        setStatus("live", msg.message);
+        el("providerBadge").textContent = `Active: ${msg.provider}`;
+      } else if (msg.type === "error") {
+        setStatus("err", msg.message);
+      } else if (msg.type === "interim") {
+        const confirmed = escapeHtml(msg.confirmed_text || "");
+        const spec = escapeHtml(msg.speculative_text || "");
+        el("interimBox").innerHTML = `<span class="confirmed-part">${confirmed}</span>${confirmed && spec ? " " : ""}<span class="speculative-part">${spec}</span>`;
+
+        const iMs = Math.round(msg.interim_latency_ms);
+        el("mInterim").textContent = `${iMs} ms`;
+        colorMetric(el("mInterim"), iMs, 500, 800);
+
+        if (msg.cursor_lag_ms != null) {
+          const lag = Math.round(msg.cursor_lag_ms);
+          el("mCursor").textContent = `${lag} ms`;
+          colorMetric(el("mCursor"), lag, 450, 800);
+        }
+        const stabPct = Math.round((msg.stability_ratio ?? 1) * 100);
+        el("mStabilitySub").textContent = `LocalAgreement stability: ${stabPct}%`;
+      } else if (msg.type === "final") {
+        el("interimBox").innerHTML = `<span class="placeholder-part">Listening for next utterance...</span>`;
+
+        const iMs = Math.round(msg.interim_latency_ms);
+        const fMs = Math.round(msg.final_latency_ms);
+        const pMs = Number(msg.post_process_ms).toFixed(2);
+
+        el("mInterim").textContent = `${iMs} ms`;
+        colorMetric(el("mInterim"), iMs, 500, 800);
+        el("mFinal").textContent = `${fMs} ms`;
+        colorMetric(el("mFinal"), fMs, 1000, 1500);
+        el("mPost").textContent = `${pMs} ms`;
+        colorMetric(el("mPost"), Number(pMs), 25, 100);
+
+        if (msg.cursor_lag_ms != null) {
+          el("mCursor").textContent = `${Math.round(msg.cursor_lag_ms)} ms`;
+        }
+
+        appendFinalUtterance(msg);
+      } else if (msg.type === "replay_started") {
+        el("replayDuration").textContent = `0.00s / ${msg.duration_sec.toFixed(2)}s`;
+        el("replayProgress").style.width = "0%";
+      } else if (msg.type === "replay_progress") {
+        const pct = msg.duration_sec > 0 ? Math.min(100, (msg.audio_sent_sec / msg.duration_sec) * 100) : 0;
+        el("replayDuration").textContent = `${msg.audio_sent_sec.toFixed(2)}s / ${msg.duration_sec.toFixed(2)}s`;
+        el("replayProgress").style.width = `${pct.toFixed(1)}%`;
+      } else if (msg.type === "replay_finished") {
+        el("replayProgress").style.width = "100%";
+        el("btnReplay").disabled = false;
+        isStreaming = false;
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          setTimeout(() => stopAllStreams(false), 500);
+        }
+      }
+    }
+
+    function appendFinalUtterance(msg) {
+      const list = el("utteranceList");
+      const item = document.createElement("div");
+      item.className = "utterance-item " + (msg.mode === "baseline" ? "baseline" : "");
+
+      const corrHtml = (msg.corrections || []).map(
+        (c) => `<span class="chip fix">${escapeHtml(c.source)} → ${escapeHtml(c.target)}</span>`
+      ).join("");
+
+      const rawDiffHtml = msg.raw_text && msg.raw_text !== msg.final_text
+        ? `<div class="utterance-raw">Raw ASR: ${escapeHtml(msg.raw_text)}</div>`
+        : "";
+
+      item.innerHTML = `
+        <div class="utterance-final">${escapeHtml(msg.final_text)}</div>
+        ${rawDiffHtml}
+        <div class="utterance-meta">
+          <span class="chip">#${msg.utterance_id} · ${escapeHtml(msg.mode)}</span>
+          <span class="chip">Interim: ${Math.round(msg.interim_latency_ms)}ms</span>
+          <span class="chip">Final: ${Math.round(msg.final_latency_ms)}ms</span>
+          <span class="chip">ITN: ${Number(msg.post_process_ms).toFixed(2)}ms</span>
+          ${corrHtml}
+        </div>
+      `;
+      list.prepend(item);
+    }
+
+    function downsampleTo16k(float32Samples, inputRate) {
+      if (inputRate === TARGET_RATE) return float32Samples;
+      const ratio = inputRate / TARGET_RATE;
+      const outLen = Math.floor(float32Samples.length / ratio);
+      const out = new Float32Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const pos = i * ratio;
+        const idx = Math.floor(pos);
+        const frac = pos - idx;
+        const s0 = float32Samples[idx] || 0;
+        const s1 = float32Samples[Math.min(idx + 1, float32Samples.length - 1)] || s0;
+        out[i] = s0 + (s1 - s0) * frac;
+      }
+      return out;
+    }
+
+    function pushAudioFrame(float32Frame, sampleRate) {
+      const down = downsampleTo16k(float32Frame, sampleRate);
+      let energySum = 0;
+      for (let i = 0; i < down.length; i++) {
+        const clamped = Math.max(-1, Math.min(1, down[i]));
+        energySum += clamped * clamped;
+        pcmCarry.push(clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff);
+      }
+      const rms = down.length ? Math.sqrt(energySum / down.length) : 0;
+      const pct = Math.min(100, Math.round(rms * 420));
+      el("meterFill").style.width = `${pct}%`;
+      const vad = el("vadBadge");
+      if (rms > 0.0116) {
+        vad.textContent = "SPEECH";
+        vad.classList.add("speech");
+      } else {
+        vad.textContent = "SILENCE";
+        vad.classList.remove("speech");
+      }
+
+      while (pcmCarry.length >= CHUNK_SAMPLES) {
+        const slice = pcmCarry.splice(0, CHUNK_SAMPLES);
+        const int16 = new Int16Array(CHUNK_SAMPLES);
+        for (let i = 0; i < CHUNK_SAMPLES; i++) int16[i] = slice[i];
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(int16.buffer);
+          chunkCount += 1;
+          el("chunkCounter").textContent = `${chunkCount} chunks`;
+        }
+      }
+    }
+
+    async function startMic() {
+      if (isStreaming) return;
+      chunkCount = 0;
+      pcmCarry = [];
+      isStreaming = true;
+      el("btnStartMic").disabled = true;
+      el("btnReplay").disabled = true;
+      el("modeSelect").disabled = true;
+      el("providerSelect").disabled = true;
+
+      try {
+        // Request microphone permission before opening WebSocket so permission delay doesn't skew latency
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            channelCount: 1,
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+        });
+        await openWebSocket();
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        const source = audioCtx.createMediaStreamSource(micStream);
+
+        if (audioCtx.audioWorklet) {
+          const processorCode = `
+            class PCMForwarder extends AudioWorkletProcessor {
+              process(inputs) {
+                const ch = inputs[0]?.[0];
+                if (ch) this.port.postMessage(ch.slice());
+                return true;
+              }
+            }
+            registerProcessor("pcm-forwarder", PCMForwarder);
+          `;
+          const blob = new Blob([processorCode], { type: "application/javascript" });
+          const blobUrl = URL.createObjectURL(blob);
+          await audioCtx.audioWorklet.addModule(blobUrl);
+          URL.revokeObjectURL(blobUrl);
+          workletNode = new AudioWorkletNode(audioCtx, "pcm-forwarder");
+          workletNode.port.onmessage = (e) => pushAudioFrame(e.data, audioCtx.sampleRate);
+          const zeroGain = audioCtx.createGain();
+          zeroGain.gain.value = 0;
+          source.connect(workletNode);
+          workletNode.connect(zeroGain);
+          zeroGain.connect(audioCtx.destination);
+        } else {
+          scriptNode = audioCtx.createScriptProcessor(2048, 1, 1);
+          scriptNode.onaudioprocess = (e) => pushAudioFrame(e.inputBuffer.getChannelData(0), audioCtx.sampleRate);
+          const zeroGain = audioCtx.createGain();
+          zeroGain.gain.value = 0;
+          source.connect(scriptNode);
+          scriptNode.connect(zeroGain);
+          zeroGain.connect(audioCtx.destination);
+        }
+      } catch (err) {
+        setStatus("err", `Mic failed: ${err.message || err}`);
+        stopAllStreams(false);
+      }
+    }
+
+    async function startReplay() {
+      if (isStreaming) return;
+      isStreaming = true;
+      el("btnStartMic").disabled = true;
+      el("btnReplay").disabled = true;
+      el("modeSelect").disabled = true;
+      el("providerSelect").disabled = true;
+
+      try {
+        await openWebSocket();
+        const player = el("localAudioPlayer");
+        if (uploadedFileId) {
+          ws.send(JSON.stringify({ type: "start_replay", file_id: uploadedFileId }));
+          if (el("chkPlayLocal").checked && uploadedObjectUrl) {
+            player.src = uploadedObjectUrl;
+            player.play().catch(() => {});
+          }
+        } else {
+          const sampleId = el("sampleSelect").value;
+          ws.send(JSON.stringify({ type: "start_replay", sample_id: sampleId }));
+          if (el("chkPlayLocal").checked) {
+            player.src = `/api/audio/${encodeURIComponent(sampleId)}`;
+            player.play().catch(() => {});
+          }
+        }
+      } catch (err) {
+        setStatus("err", `Replay error: ${err.message || err}`);
+        stopAllStreams(false);
+      }
+    }
+
+    function stopAllStreams(sendStop = true) {
+      isStreaming = false;
+      el("btnStartMic").disabled = false;
+      el("btnReplay").disabled = false;
+      el("modeSelect").disabled = false;
+      el("providerSelect").disabled = false;
+      el("btnStopMic").disabled = true;
+      el("btnFinalize").disabled = true;
+      el("vadBadge").textContent = "IDLE";
+      el("vadBadge").classList.remove("speech");
+      el("meterFill").style.width = "0%";
+
+      const player = el("localAudioPlayer");
+      player.pause();
+      player.currentTime = 0;
+
+      if (workletNode) { workletNode.disconnect(); workletNode = null; }
+      if (scriptNode) { scriptNode.disconnect(); scriptNode = null; }
+      if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
+      if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        if (sendStop) {
+          try { ws.send(JSON.stringify({ type: "stop" })); } catch {}
+        }
+        try { ws.close(); } catch {}
+      }
+      ws = null;
+    }
+
+    el("btnStartMic").addEventListener("click", startMic);
+    el("btnStopMic").addEventListener("click", () => stopAllStreams(true));
+    el("btnReplay").addEventListener("click", startReplay);
+    el("btnFinalize").addEventListener("click", () => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "finalize" }));
+      }
+    });
+    el("btnClear").addEventListener("click", () => {
+      el("utteranceList").innerHTML = "";
+      el("interimBox").innerHTML = `<span class="placeholder-part">Transcript cleared.</span>`;
+    });
+    el("btnCopy").addEventListener("click", async () => {
+      const texts = Array.from(document.querySelectorAll(".utterance-final")).reverse().map((n) => n.textContent);
+      await navigator.clipboard.writeText(texts.join("\n"));
+      el("btnCopy").textContent = "Copied!";
+      setTimeout(() => (el("btnCopy").textContent = "Copy Final Text"), 1200);
+    });
+
+    el("sectorSelect").addEventListener("change", async (e) => {
+      const sector = e.target.value;
+      await refreshKeyterms(sector);
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "set_sector", sector }));
+      }
+    });
+
+    el("fileUpload").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) {
+        uploadedFileId = null;
+        return;
+      }
+      const form = new FormData();
+      form.append("file", file);
+      setStatus("warn", `Uploading ${file.name}...`);
+      const res = await fetch("/api/upload-audio", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus("err", data.detail || "Upload failed");
+        return;
+      }
+      uploadedFileId = data.file_id;
+      if (uploadedObjectUrl) URL.revokeObjectURL(uploadedObjectUrl);
+      uploadedObjectUrl = URL.createObjectURL(file);
+      el("replayDuration").textContent = `0.00s / ${data.duration_sec.toFixed(2)}s`;
+      setStatus("ready", `Uploaded ${file.name} (${data.duration_sec}s)`);
+    });
+
+    el("sampleSelect").addEventListener("change", () => {
+      uploadedFileId = null;
+      el("fileUpload").value = "";
+    });
+
+    loadHealthAndSamples();
+  </script>
+</body>
+</html>
