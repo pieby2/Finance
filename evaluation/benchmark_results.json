@@ -1,34 +1,34 @@
 {
-  "provider": "local",
+  "provider": "deepgram",
   "sector_strategy": "all",
   "summary": {
     "baseline": {
-      "fta_pct": 50.0,
-      "fta_hits": 22,
+      "fta_pct": 54.5,
+      "fta_hits": 24,
       "fta_total": 44,
-      "avg_wer_pct": 34.21,
-      "corpus_wer_pct": 34.4,
-      "interim_p50_ms": 674.8,
-      "interim_p95_ms": 1161.0,
-      "final_p50_ms": 1123.7,
-      "final_p95_ms": 1233.8,
+      "avg_wer_pct": 35.79,
+      "corpus_wer_pct": 37.6,
+      "interim_p50_ms": 1065.4,
+      "interim_p95_ms": 1119.4,
+      "final_p50_ms": 876.1,
+      "final_p95_ms": 1434.9,
       "post_p50_ms": 0.0,
       "post_p95_ms": 0.0,
-      "cursor_p50_ms": 492.2
+      "cursor_p50_ms": 428.3
     },
     "optimized": {
       "fta_pct": 97.7,
       "fta_hits": 43,
       "fta_total": 44,
-      "avg_wer_pct": 7.46,
-      "corpus_wer_pct": 7.2,
-      "interim_p50_ms": 674.4,
-      "interim_p95_ms": 979.7,
-      "final_p50_ms": 1159.7,
-      "final_p95_ms": 1293.6,
-      "post_p50_ms": 1.32,
-      "post_p95_ms": 4.1,
-      "cursor_p50_ms": 529.6
+      "avg_wer_pct": 2.66,
+      "corpus_wer_pct": 2.4,
+      "interim_p50_ms": 1066.5,
+      "interim_p95_ms": 1157.1,
+      "final_p50_ms": 899.6,
+      "final_p95_ms": 1434.8,
+      "post_p50_ms": 1.16,
+      "post_p95_ms": 4.73,
+      "cursor_p50_ms": 465.8
     }
   },
   "negative_control": "I had a bit of coffee before the call.",
@@ -40,8 +40,8 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "HDFC Bank reported Q3 FY26 PAT of \u20b916,735 crore, up 11.5% YoY with NIM steady at 3.43%.",
-        "raw_asr": "HDFC Bank reported Q3FY26 at of Rs 16,735 crore up 11.5% YOY with NIM steady at 3.43%.",
-        "transcript": "HDFC Bank reported Q3FY26 at of Rs 16,735 crore up 11.5% YOY with NIM steady at 3.43%.",
+        "raw_asr": "HDFC Bank reported q three f y twenty six at of rupees 16,735 crore up 11.5% Y o Y with NIM steady at 3.43%.",
+        "transcript": "HDFC Bank reported q three f y twenty six at of rupees 16,735 crore up 11.5% Y o Y with NIM steady at 3.43%.",
         "fta_hits": 4,
         "fta_total": 9,
         "fta_pct": 44.4,
@@ -52,11 +52,11 @@
           "\u20b916,735 crore",
           "YoY"
         ],
-        "wer_pct": 35.29,
-        "interim_latency_ms": 618.52,
-        "final_latency_ms": 1127.75,
+        "wer_pct": 70.59,
+        "interim_latency_ms": 1122.13,
+        "final_latency_ms": 903.71,
         "post_process_ms": 0.0,
-        "cursor_lag_ms": 550.0
+        "cursor_lag_ms": 490.0
       },
       {
         "id": "sent_02",
@@ -64,8 +64,8 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "Standalone EBITDA margin expanded 65 bps QoQ on lower raw material costs and better operating leverage.",
-        "raw_asr": "Stand alone, EBITDA margin expanded 65 basis points Q or Q on lower raw material costs and better operating leverage.",
-        "transcript": "Stand alone, EBITDA margin expanded 65 basis points Q or Q on lower raw material costs and better operating leverage.",
+        "raw_asr": "Standalone EBITDA margin expanded 65 basis points Q o Q on lower raw material costs and better operating leverage.",
+        "transcript": "Standalone EBITDA margin expanded 65 basis points Q o Q on lower raw material costs and better operating leverage.",
         "fta_hits": 1,
         "fta_total": 3,
         "fta_pct": 33.3,
@@ -73,11 +73,11 @@
           "65 bps",
           "QoQ"
         ],
-        "wer_pct": 43.75,
-        "interim_latency_ms": 670.69,
-        "final_latency_ms": 958.17,
+        "wer_pct": 31.25,
+        "interim_latency_ms": 1042.65,
+        "final_latency_ms": 848.48,
         "post_process_ms": 0.0,
-        "cursor_lag_ms": 490.62
+        "cursor_lag_ms": 388.0
       },
       {
         "id": "sent_03",
@@ -85,20 +85,21 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "Management guided for FY27 CAPEX of \u20b92,400 crore, funded largely through internal accruals rather than debt.",
-        "raw_asr": "Management guided for FY27 K-Pex of Rs. 2,400 crore funded largely through internal accruals rather than dead",
-        "transcript": "Management guided for FY27 K-Pex of Rs. 2,400 crore funded largely through internal accruals rather than dead",
-        "fta_hits": 1,
+        "raw_asr": "Management guided for FY '27 CapEx of rupees 2,400 crore funded largely through internal accruals rather than debt.",
+        "transcript": "Management guided for FY '27 CapEx of rupees 2,400 crore funded largely through internal accruals rather than debt.",
+        "fta_hits": 0,
         "fta_total": 3,
-        "fta_pct": 33.3,
+        "fta_pct": 0.0,
         "missing_terms": [
+          "FY27",
           "CAPEX",
           "\u20b92,400 crore"
         ],
-        "wer_pct": 25.0,
-        "interim_latency_ms": 581.45,
-        "final_latency_ms": 1234.83,
+        "wer_pct": 31.25,
+        "interim_latency_ms": 1114.34,
+        "final_latency_ms": 942.14,
         "post_process_ms": 0.0,
-        "cursor_lag_ms": 486.11
+        "cursor_lag_ms": 513.08
       },
       {
         "id": "sent_04",
@@ -106,17 +107,17 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "GNPA improved to 1.24% while NNPA stood at 0.31%, and CASA ratio held near 38%.",
-        "raw_asr": "GNPA improved to 1.24% while NNPA stood at 0.31%, and CASA ratio held near 38%.",
-        "transcript": "GNPA improved to 1.24% while NNPA stood at 0.31%, and CASA ratio held near 38%.",
+        "raw_asr": "GNPA improved to 1.24% while NNPA stood at 0.31% and CASA ratio held near 38%.",
+        "transcript": "GNPA improved to 1.24% while NNPA stood at 0.31% and CASA ratio held near 38%.",
         "fta_hits": 6,
         "fta_total": 6,
         "fta_pct": 100.0,
         "missing_terms": [],
         "wer_pct": 0.0,
-        "interim_latency_ms": 1164.88,
-        "final_latency_ms": 1038.53,
+        "interim_latency_ms": 1016.74,
+        "final_latency_ms": 827.72,
         "post_process_ms": 0.0,
-        "cursor_lag_ms": 491.18
+        "cursor_lag_ms": 339.09
       },
       {
         "id": "sent_05",
@@ -124,20 +125,19 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "Compare TCS, Infosys, and KPIT Technologies on ROCE, EV/EBITDA, and 3-year revenue CAGR.",
-        "raw_asr": "Compare TCS, Infosys and KPIT Technologies on ROCE-VBI EBITDA and 3 year revenue kegger.",
-        "transcript": "Compare TCS, Infosys and KPIT Technologies on ROCE-VBI EBITDA and 3 year revenue kegger.",
-        "fta_hits": 4,
+        "raw_asr": "Compare TCS, Infosys, and KPIT Technologies on ROCE EV by EBITDA and three year revenue CAGR.",
+        "transcript": "Compare TCS, Infosys, and KPIT Technologies on ROCE EV by EBITDA and three year revenue CAGR.",
+        "fta_hits": 5,
         "fta_total": 6,
-        "fta_pct": 66.7,
+        "fta_pct": 83.3,
         "missing_terms": [
-          "EV/EBITDA",
-          "CAGR"
+          "EV/EBITDA"
         ],
         "wer_pct": 38.46,
-        "interim_latency_ms": 604.99,
-        "final_latency_ms": 1119.59,
+        "interim_latency_ms": 1105.14,
+        "final_latency_ms": 1694.55,
         "post_process_ms": 0.0,
-        "cursor_lag_ms": 488.24
+        "cursor_lag_ms": 533.83
       },
       {
         "id": "sent_06",
@@ -145,21 +145,21 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "Dixon Tech and Trent outperformed Nifty 50 despite FII outflows of \u20b98,500 crore this week.",
-        "raw_asr": "Dixon Tech and Drent out performed nifty 50 despite FII outflows of Rs 8500 crore this week.",
-        "transcript": "Dixon Tech and Drent out performed nifty 50 despite FII outflows of Rs 8500 crore this week.",
+        "raw_asr": "Dickson Tech and Trent outperformed nifty 50 despite FII outflows of rupees 8,500 crore this week.",
+        "transcript": "Dickson Tech and Trent outperformed nifty 50 despite FII outflows of rupees 8,500 crore this week.",
         "fta_hits": 2,
         "fta_total": 5,
         "fta_pct": 40.0,
         "missing_terms": [
-          "Trent",
+          "Dixon Tech",
           "Nifty 50",
           "\u20b98,500 crore"
         ],
-        "wer_pct": 40.0,
-        "interim_latency_ms": 715.52,
-        "final_latency_ms": 987.11,
+        "wer_pct": 26.67,
+        "interim_latency_ms": 1046.85,
+        "final_latency_ms": 952.61,
         "post_process_ms": 0.0,
-        "cursor_lag_ms": 538.46
+        "cursor_lag_ms": 446.67
       },
       {
         "id": "sent_07",
@@ -167,23 +167,23 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "ARPU rose to \u20b9245 with AUM growth of 22% YoY for Bajaj Finserv and strong traction at M&M and L&T.",
-        "raw_asr": "ARP euros to Rs 245 with AUN growth of 22% YOY for Bajatfinserv and strong traction at M&M & L&T.",
-        "transcript": "ARP euros to Rs 245 with AUN growth of 22% YOY for Bajatfinserv and strong traction at M&M & L&T.",
+        "raw_asr": "ARP euros to rupees 245 with AUM growth of 22% Y o Y for Bajaj Finserv and strong traction at M and M and L and T.",
+        "transcript": "ARP euros to rupees 245 with AUM growth of 22% Y o Y for Bajaj Finserv and strong traction at M and M and L and T.",
         "fta_hits": 3,
         "fta_total": 8,
         "fta_pct": 37.5,
         "missing_terms": [
           "ARPU",
           "\u20b9245",
-          "AUM",
           "YoY",
-          "Bajaj Finserv"
+          "M&M",
+          "L&T"
         ],
-        "wer_pct": 45.0,
-        "interim_latency_ms": 1153.68,
-        "final_latency_ms": 1231.99,
+        "wer_pct": 65.0,
+        "interim_latency_ms": 1083.89,
+        "final_latency_ms": 789.94,
         "post_process_ms": 0.0,
-        "cursor_lag_ms": 493.18
+        "cursor_lag_ms": 410.0
       },
       {
         "id": "sent_08",
@@ -191,21 +191,19 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "SEBI and RBI commentary impacted NBFC valuations, compressing P/E multiples across mid-cap lenders.",
-        "raw_asr": "SCBI and RBI commentary impacted in the FC valuations, compressing PE multiples across midcap lenders.",
-        "transcript": "SCBI and RBI commentary impacted in the FC valuations, compressing PE multiples across midcap lenders.",
-        "fta_hits": 1,
+        "raw_asr": "SEBI and RBI commentary impacted NBFC valuations, compressing PE multiples across mid cap lenders.",
+        "transcript": "SEBI and RBI commentary impacted NBFC valuations, compressing PE multiples across mid cap lenders.",
+        "fta_hits": 3,
         "fta_total": 4,
-        "fta_pct": 25.0,
+        "fta_pct": 75.0,
         "missing_terms": [
-          "SEBI",
-          "NBFC",
           "P/E"
         ],
-        "wer_pct": 46.15,
-        "interim_latency_ms": 678.89,
-        "final_latency_ms": 1167.58,
+        "wer_pct": 23.08,
+        "interim_latency_ms": 1033.11,
+        "final_latency_ms": 848.23,
         "post_process_ms": 0.0,
-        "cursor_lag_ms": 557.14
+        "cursor_lag_ms": 317.78
       }
     ],
     "optimized": [
@@ -215,17 +213,19 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "HDFC Bank reported Q3 FY26 PAT of \u20b916,735 crore, up 11.5% YoY with NIM steady at 3.43%.",
-        "raw_asr": "HDFC Bank reported Q3FY26 at of Rs 16,735 crore up 11.5% YOY with NIM steady at 3.43%.",
-        "transcript": "HDFC Bank reported Q3 FY26 PAT of \u20b916,735 crore up 11.5% YoY with NIM steady at 3.43%.",
-        "fta_hits": 9,
+        "raw_asr": "HDFC Bank reported Q3 FY26 of rupees 16,735 crore up 11.5% YoY with NIM steady at 3.43%.",
+        "transcript": "HDFC Bank reported Q3 FY26 of \u20b916,735 crore up 11.5% YoY with NIM steady at 3.43%.",
+        "fta_hits": 8,
         "fta_total": 9,
-        "fta_pct": 100.0,
-        "missing_terms": [],
-        "wer_pct": 0.0,
-        "interim_latency_ms": 635.87,
-        "final_latency_ms": 1170.1,
-        "post_process_ms": 5.346,
-        "cursor_lag_ms": 513.46
+        "fta_pct": 88.9,
+        "missing_terms": [
+          "PAT"
+        ],
+        "wer_pct": 5.88,
+        "interim_latency_ms": 1165.85,
+        "final_latency_ms": 926.9,
+        "post_process_ms": 5.558,
+        "cursor_lag_ms": 479.47
       },
       {
         "id": "sent_02",
@@ -233,17 +233,17 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "Standalone EBITDA margin expanded 65 bps QoQ on lower raw material costs and better operating leverage.",
-        "raw_asr": "Standalone, EBITDA margin expanded 65 basis points QoQ on lower raw material costs and better operating leverage.",
-        "transcript": "Standalone, EBITDA margin expanded 65 bps QoQ on lower raw material costs and better operating leverage.",
+        "raw_asr": "Standalone EBITDA margin expanded 65 basis points QoQ on lower raw material costs and better operating leverage.",
+        "transcript": "Standalone EBITDA margin expanded 65 bps QoQ on lower raw material costs and better operating leverage.",
         "fta_hits": 3,
         "fta_total": 3,
         "fta_pct": 100.0,
         "missing_terms": [],
         "wer_pct": 0.0,
-        "interim_latency_ms": 653.76,
-        "final_latency_ms": 1075.26,
-        "post_process_ms": 0.99,
-        "cursor_lag_ms": 526.67
+        "interim_latency_ms": 1034.49,
+        "final_latency_ms": 872.25,
+        "post_process_ms": 0.921,
+        "cursor_lag_ms": 408.0
       },
       {
         "id": "sent_03",
@@ -251,17 +251,17 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "Management guided for FY27 CAPEX of \u20b92,400 crore, funded largely through internal accruals rather than debt.",
-        "raw_asr": "Management guided for FY27 KPEX of Rs. 2,400 crore funded largely through internal accruals rather than dead",
-        "transcript": "Management guided for FY27 CAPEX of \u20b92,400 crore funded largely through internal accruals rather than dead",
+        "raw_asr": "Management guided for FY27 CapEx of rupees 2,400 crore funded largely through internal accruals rather than debt.",
+        "transcript": "Management guided for FY27 CAPEX of \u20b92,400 crore funded largely through internal accruals rather than debt.",
         "fta_hits": 3,
         "fta_total": 3,
         "fta_pct": 100.0,
         "missing_terms": [],
-        "wer_pct": 6.25,
-        "interim_latency_ms": 639.4,
-        "final_latency_ms": 1149.34,
-        "post_process_ms": 1.108,
-        "cursor_lag_ms": 532.35
+        "wer_pct": 0.0,
+        "interim_latency_ms": 1129.14,
+        "final_latency_ms": 974.52,
+        "post_process_ms": 0.864,
+        "cursor_lag_ms": 513.08
       },
       {
         "id": "sent_04",
@@ -269,17 +269,17 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "GNPA improved to 1.24% while NNPA stood at 0.31%, and CASA ratio held near 38%.",
-        "raw_asr": "GNPA improved to 1.24% while NNPA stood at 0.31%, and CASA ratio held near 38%.",
-        "transcript": "GNPA improved to 1.24% while NNPA stood at 0.31%, and CASA ratio held near 38%.",
+        "raw_asr": "GNPA improved to 1.24% while NNPA stood at 0.31% and CASA ratio held near 38%.",
+        "transcript": "GNPA improved to 1.24% while NNPA stood at 0.31% and CASA ratio held near 38%.",
         "fta_hits": 6,
         "fta_total": 6,
         "fta_pct": 100.0,
         "missing_terms": [],
         "wer_pct": 0.0,
-        "interim_latency_ms": 1127.91,
-        "final_latency_ms": 1081.34,
-        "post_process_ms": 0.897,
-        "cursor_lag_ms": 511.76
+        "interim_latency_ms": 998.7,
+        "final_latency_ms": 805.55,
+        "post_process_ms": 0.814,
+        "cursor_lag_ms": 316.36
       },
       {
         "id": "sent_05",
@@ -287,17 +287,17 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "Compare TCS, Infosys, and KPIT Technologies on ROCE, EV/EBITDA, and 3-year revenue CAGR.",
-        "raw_asr": "Compare TCS, Infosys and KPIT Technologies on ROCE, EV by EBITDA and 3-year revenue kegger.",
-        "transcript": "Compare TCS, Infosys and KPIT Technologies on ROCE, EV/EBITDA and 3-year revenue CAGR.",
+        "raw_asr": "Compare TCS, Infosys, and KPIT Technologies on ROCE EV by EBITDA and three year revenue CAGR.",
+        "transcript": "Compare TCS, Infosys, and KPIT Technologies on ROCE EV/EBITDA and 3-year revenue CAGR.",
         "fta_hits": 6,
         "fta_total": 6,
         "fta_pct": 100.0,
         "missing_terms": [],
         "wer_pct": 0.0,
-        "interim_latency_ms": 668.46,
-        "final_latency_ms": 1122.29,
-        "post_process_ms": 1.389,
-        "cursor_lag_ms": 559.38
+        "interim_latency_ms": 1080.08,
+        "final_latency_ms": 1682.64,
+        "post_process_ms": 2.447,
+        "cursor_lag_ms": 504.67
       },
       {
         "id": "sent_06",
@@ -305,17 +305,17 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "Dixon Tech and Trent outperformed Nifty 50 despite FII outflows of \u20b98,500 crore this week.",
-        "raw_asr": "Dixon Tech and Trent outperformed Nifty 50 despite FII outflows of Rs 8500 crore this week.",
+        "raw_asr": "Dixon Tech and Trent outperformed Nifty Fifty despite FII outflows of rupees 8,500 crore this week.",
         "transcript": "Dixon Tech and Trent outperformed Nifty 50 despite FII outflows of \u20b98,500 crore this week.",
         "fta_hits": 5,
         "fta_total": 5,
         "fta_pct": 100.0,
         "missing_terms": [],
         "wer_pct": 0.0,
-        "interim_latency_ms": 690.02,
-        "final_latency_ms": 1245.04,
-        "post_process_ms": 1.296,
-        "cursor_lag_ms": 526.92
+        "interim_latency_ms": 1052.87,
+        "final_latency_ms": 955.95,
+        "post_process_ms": 3.195,
+        "cursor_lag_ms": 452.22
       },
       {
         "id": "sent_07",
@@ -323,17 +323,17 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "ARPU rose to \u20b9245 with AUM growth of 22% YoY for Bajaj Finserv and strong traction at M&M and L&T.",
-        "raw_asr": "ARPU, ROCE, ROPs to Rs 245 with AUN growth of 22% YOY for Bajaj Finserv and Strong traction at M&M & L&T.",
-        "transcript": "ARPU, ROCE, ROPs to \u20b9245 with AUM growth of 22% YoY for Bajaj Finserv and Strong traction at M&M and L&T.",
+        "raw_asr": "ARP euros to rupees 245 with AUM growth of 22% YoY for Bajaj Finserv and strong traction at M and M and L and T.",
+        "transcript": "ARPU rose to \u20b9245 with AUM growth of 22% YoY for Bajaj Finserv and strong traction at M&M and L&T.",
         "fta_hits": 8,
         "fta_total": 8,
         "fta_pct": 100.0,
         "missing_terms": [],
-        "wer_pct": 15.0,
-        "interim_latency_ms": 704.32,
-        "final_latency_ms": 1319.68,
-        "post_process_ms": 1.779,
-        "cursor_lag_ms": 605.0
+        "wer_pct": 0.0,
+        "interim_latency_ms": 1140.81,
+        "final_latency_ms": 863.02,
+        "post_process_ms": 1.181,
+        "cursor_lag_ms": 494.38
       },
       {
         "id": "sent_08",
@@ -341,19 +341,17 @@
         "sector": "all",
         "utterance_count": 1,
         "expected": "SEBI and RBI commentary impacted NBFC valuations, compressing P/E multiples across mid-cap lenders.",
-        "raw_asr": "SEBI, an RBI commentary impacted in BFC Valuations, Compressing PE multiples across mid-cap lenders.",
-        "transcript": "SEBI, an RBI commentary impacted in BFC Valuations, Compressing P/E multiples across mid-cap lenders.",
-        "fta_hits": 3,
+        "raw_asr": "SEBI and RBI commentary impacted NBFC valuations, compressing PE multiples across mid cap lenders.",
+        "transcript": "SEBI and RBI commentary impacted NBFC valuations, compressing P/E multiples across mid cap lenders.",
+        "fta_hits": 4,
         "fta_total": 4,
-        "fta_pct": 75.0,
-        "missing_terms": [
-          "NBFC"
-        ],
-        "wer_pct": 38.46,
-        "interim_latency_ms": 680.3,
-        "final_latency_ms": 1200.03,
-        "post_process_ms": 1.352,
-        "cursor_lag_ms": 582.14
+        "fta_pct": 100.0,
+        "missing_terms": [],
+        "wer_pct": 15.38,
+        "interim_latency_ms": 1044.17,
+        "final_latency_ms": 863.14,
+        "post_process_ms": 1.13,
+        "cursor_lag_ms": 356.67
       }
     ]
   }

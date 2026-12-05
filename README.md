@@ -8,7 +8,7 @@ Real-time streaming ASR prototype optimized for Indian equity workflows, earning
 
 | Layer | Implementation | Purpose |
 |---|---|---|
-| **Primary Streaming ASR** | **Deepgram Nova-3** (`en-IN`, `endpointing=300`, `utterance_end_ms=1000`) | 150–300 ms native streaming latency with up to 500 tokens of `keyterm` prompting and mid-stream `Configure` keyterm swapping. |
+| **Primary Streaming ASR** | **Deepgram Nova-3** (`en-IN`, `endpointing=300`, `utterance_end_ms=1000`) | Cloud streaming ASR with ~466 ms cursor lag, <1 s P50 finalization, up to 500 tokens of `keyterm` prompting, and mid-stream `Configure` keyterm swapping. |
 | **Alternative Cloud ASR** | **Sarvam AI Saaras v4** (`en-IN` Realtime WS) | Indian-English specialized realtime partial + final streaming (`SARVAM_API_KEY`, `/speech-to-text-realtime/ws`). |
 | **Zero-Key Local Fallback** | **faster-whisper** (`tiny.en` `int8` + Adaptive RMS VAD) | Runs completely offline without API keys using pre-roll buffering, `450 ms` endpointing, non-blocking async decode, and `initial_prompt` biasing. |
 | **Interim Stability** | **LocalAgreement-2** (Nguyen et al., 2020, `arXiv:2003.09891`) | Splits interim text into confirmed stable prefix (solid text) vs. trailing speculative words (muted italic) to eliminate transcript flicker. |
@@ -59,7 +59,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Optional: add `DEEPGRAM_API_KEY=...` (recommended for <300 ms cloud streaming) or `SARVAM_API_KEY=...` to `.env`. If neither key is set, `ASR_PROVIDER=auto` automatically runs on the local `faster-whisper` streaming engine.
+Optional: add `DEEPGRAM_API_KEY=...` (recommended for 2.4% WER cloud streaming) or `SARVAM_API_KEY=...` to `.env`. If neither key is set, `ASR_PROVIDER=auto` automatically runs on the local `faster-whisper` streaming engine.
 
 ### Start Server & Open UI
 
@@ -84,11 +84,21 @@ python evaluation/run_benchmark.py --provider deepgram --sector all
 
 ## 3. Benchmark Report (Baseline vs. Optimized)
 
-The benchmark below was executed end-to-end on the 8 required evaluation sentences (`evaluation/audio/*.wav`, 16 kHz mono Indian-English neural speech) streamed in real time as 50 ms PCM16 chunks through the full session pipeline using `--sector all` (no oracle per-sentence sector hints).
+Both benchmarks below were executed end-to-end on the 8 required evaluation sentences (`evaluation/audio/*.wav`, 16 kHz mono Indian-English neural speech) streamed in real time as 50 ms PCM16 chunks through the full session pipeline using `--sector all` (no oracle per-sentence sector hints).
 
-> **Environment Note:** Because no cloud `DEEPGRAM_API_KEY` or `SARVAM_API_KEY` is configured in `.env`, these measured metrics come from the built-in zero-key **local `faster-whisper` (`tiny.en`, `int8` CPU)** provider (`LOCAL_ENDPOINTING_MS=450`). With `DEEPGRAM_API_KEY` enabled, Deepgram Nova-3 (`en-IN`) runs on the exact same pipeline with native sub-300 ms cloud streaming.
+### A. Live Cloud Pipeline — Deepgram Nova-3 (`en-IN`, Saved in `evaluation/benchmark_results.json`)
 
-| Metric | Target | Baseline (Raw ASR) | Optimized Pipeline |
+| Metric | Target | Baseline (Raw Nova-3) | Optimized Pipeline |
+|---|---|---:|---:|
+| **Financial Term Accuracy (FTA)** | ≥ 95% | 54.5% (24/44) | **97.7%** (43/44) |
+| **Word Error Rate (Corpus / Avg WER)** | Minimize | 37.6% / 35.79% | **2.4% / 2.66%** |
+| **Interim Latency (P50 / P95)** | < 500–800 ms | 1065.4 ms / 1119.4 ms | 1066.5 ms / 1157.1 ms *(~1 s DG interim cadence; 465.8 ms P50 cursor lag)* |
+| **Finalization Latency (P50 / P95)** | < 1,500 ms | 876.1 ms / 1434.9 ms | **899.6 ms / 1434.8 ms** |
+| **Post-Process Overhead (P50 / P95)** | < 100 ms | 0.00 ms / 0.00 ms | **1.16 ms / 4.73 ms** |
+
+### B. Zero-Key Local Fallback — `faster-whisper` (`tiny.en`, `int8` CPU, `LOCAL_ENDPOINTING_MS=450`)
+
+| Metric | Target | Baseline (Raw Whisper) | Optimized Pipeline |
 |---|---|---:|---:|
 | **Financial Term Accuracy (FTA)** | ≥ 95% | 50.0% (22/44) | **97.7%** (43/44) |
 | **Word Error Rate (Corpus / Avg WER)** | Minimize | 34.4% / 34.21% | **7.2% / 7.46%** |
@@ -98,14 +108,14 @@ The benchmark below was executed end-to-end on the 8 required evaluation sentenc
 
 ### Per-Sentence Summary & Over-Correction Guard
 
-- **Sentences 1–7** achieved **100.0% FTA** in Optimized mode (with **0.0% WER** on Sentences 1, 2, 4, 5, and 6), turning raw ASR slips such as `"Q3FY26 at of Rs 16,735 crore ... YOY"` → `"Q3 FY26 PAT of ₹16,735 crore ... YoY"`, `"KPEX of Rs. 2,400 crore"` → `"CAPEX of ₹2,400 crore"`, `"EV by EBITDA and 3-year revenue kegger"` → `"EV/EBITDA and 3-year revenue CAGR"`, and `"AUN ... Bajatfinserv"` → `"AUM ... Bajaj Finserv"`.
-- **Negative Control (`neg_01_coffee.wav`)**: `"I had a bit of coffee before the call."` transcribed verbatim with **0 false corrections** (alongside unit tests confirming non-financial English prose such as `"The bank changed its name."`, `"News reported a bit of rain today."`, and `"HDFC Bank credit card"` remain untouched).
+- **Deepgram Nova-3 Optimized** achieved **100.0% FTA** on Sentences 2–8 and **0.0% WER** on 6 of 8 sentences (`sent_02` through `sent_07`), fixing slips such as `"FY '27 CapEx"` → `"FY27 CAPEX"`, `"EV by EBITDA and three year revenue CAGR"` → `"EV/EBITDA and 3-year revenue CAGR"`, `"ARP euros to rupees 245 ... M and M and L and T"` → `"ARPU rose to ₹245 ... M&M and L&T"`, and `"PE multiples"` → `"P/E multiples"`.
+- **Negative Control (`neg_01_coffee.wav`)**: Both providers transcribed `"I had a bit of coffee before the call."` verbatim with **0 false corrections** (alongside unit tests verifying normal English prose such as `"The bank changed its name."`, `"News reported a bit of rain today."`, and `"HDFC Bank credit card"` remain untouched).
 
 ### Failure Case Analysis (3 Observed Cases)
 
-1. **`NBFC` → `"in BFC"` (Sentence 8, single FTA miss: 43/44)**: Whisper `tiny.en` split the four-letter spelling `"N-B-F-C"` across the English preposition `"in"` + `"BFC"`. Our normalizer avoids blind rewrites across `"in ..."` phrases without stronger acoustic signals; Deepgram Nova-3 / Sarvam keyterm biasing resolves this at the acoustic decoder layer.
-2. **`rose to Rs` → `"ROCE, ROPs to"` (Sentence 7, non-term WER error)**: Conditioning `tiny.en` with an Indian equity acronym `initial_prompt` biased Whisper's lightweight decoder into emitting acronym-like tokens for `"rose to Rs"` before Indian ITN still correctly recovered `₹245` (`100.0%` FTA on Sentence 7, `15.0%` WER).
-3. **`debt` → `"dead"` (Sentence 3, non-term WER error)**: Word-final devoicing turned `"rather than debt"` into `"rather than dead"`. Because `"dead"` is a valid minimal-pair English word, heuristic post-processing intentionally avoids rewriting it to prevent false corrections.
+1. **`PAT` acoustic deletion in Sentence 1 (`Deepgram Nova-3`, single FTA miss: 43/44)**: Nova-3 transcribed `"Q3 FY26 PAT of rupees"` as `"Q3 FY26 of rupees"`, dropping the unstressed three-letter acronym `"PAT"` at the acoustic layer. Unlike Whisper's phonetically recoverable substitution (`"at of"` → `"PAT of"`), a deleted word has no surface token for post-processing to restore.
+2. **Deepgram `/v1/listen` 1.0 s interim cadence (`Deepgram Nova-3`)**: Live WebSocket tracing on `sent_02_ebitda.wav` showed Deepgram Nova-3 emits `interim_results` on fixed ~1.0 s audio windows (`dur=1.0, 2.0, 3.0`), yielding `1066.5 ms` P50 speech-onset-to-first-partial from India to US endpoints even though steady-state cursor lag (`X − Y`) is **`465.8 ms` P50** and finalization is **`899.6 ms` P50**. (Local `faster-whisper` emits earlier interims at **`674.4 ms` P50**, at the cost of higher WER.)
+3. **`NBFC` → `"in BFC"` & `"debt"` → `"dead"` (`Local faster-whisper` fallback)**: On CPU `tiny.en`, `"N-B-F-C"` split into `"in BFC"` (Sentence 8) and word-final devoicing turned `"debt"` into `"dead"` (Sentence 3); Deepgram Nova-3 (`keyterm=NBFC`) resolved both cleanly (`100%` FTA on Sentence 8, `0.0%` WER on Sentence 3).
 
 ---
 
