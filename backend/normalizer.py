@@ -1,4 +1,4 @@
-"""Sub-10ms Context-Gated Financial Text Normalizer and Indian ITN post-processor."""
+"""Fast rule + phonetic financial normalizer and Indian number/currency formatter."""
 
 from __future__ import annotations
 
@@ -21,8 +21,6 @@ from backend.lexicon import (
 
 @dataclass(frozen=True)
 class NormalizationCorrection:
-    """Single normalization change applied to an utterance."""
-
     source: str
     target: str
     rule: str
@@ -30,16 +28,13 @@ class NormalizationCorrection:
 
 @dataclass(frozen=True)
 class NormalizationResult:
-    """Output of financial text normalization with latency telemetry."""
-
     raw_text: str
     normalized_text: str
     corrections: list[dict[str, str]]
     post_process_ms: float
 
 
-# Common English & financial prose words that must never be fuzzily overwritten
-# (prevents e.g. "rose" -> "ROCE", "costs" -> "CASA", or "card" -> "CAGR").
+# Common English words we should never fuzzily overwrite (e.g. "card" -> "CAGR", "rose" -> "ROCE").
 PROTECTED_ENGLISH_WORDS: frozenset[str] = frozenset({
     "a", "an", "the", "and", "or", "but", "as", "at", "by", "for", "from", "in",
     "into", "near", "of", "on", "out", "over", "per", "than", "that", "this",
@@ -636,7 +631,7 @@ def _apply_indian_itn(text: str, corrections: list[dict[str, str]]) -> str:
 
 
 def normalize_financial_text(raw_text: str) -> NormalizationResult:
-    """Normalize ASR transcript text using deterministic aliases, context-gated phonetics, and Indian ITN."""
+    """Clean up ASR output for Indian financial terms, numbers, and ₹ crore/lakh formatting."""
     t0 = time.perf_counter_ns()
     if not raw_text or not raw_text.strip():
         return NormalizationResult(
@@ -649,10 +644,10 @@ def normalize_financial_text(raw_text: str) -> NormalizationResult:
     corrections: list[dict[str, str]] = []
     text = " ".join(raw_text.strip().split())
 
-    # Stage 0: Targeted spoken number conversion
+    # 1. Spoken numbers -> digits
     text = _normalize_spoken_numbers(text, corrections)
 
-    # Stage 1: Deterministic financial phrase and acronym patterns
+    # 2. Deterministic regex fixes (YoY, QoQ, bps, FY/Q periods, EV/EBITDA, etc.)
     for pattern, replacement, rule in _DETERMINISTIC_PATTERNS:
         def _sub_fn(m: re.Match[str], repl: str = replacement, rname: str = rule) -> str:
             orig = m.group(0)
@@ -663,13 +658,13 @@ def normalize_financial_text(raw_text: str) -> NormalizationResult:
 
         text = pattern.sub(_sub_fn, text)
 
-    # Stage 2: Context-gated lexicon + Double Metaphone + fuzzy matching
+    # 3. Context-gated aliases + Double Metaphone / fuzzy match
     text = _apply_context_gated_lexicon(text, corrections)
 
-    # Stage 3: Indian ITN (₹, crore/lakh, Indian comma grouping, percentages)
+    # 4. Indian currency (₹), crore/lakh grouping, and percentages
     text = _apply_indian_itn(text, corrections)
 
-    # Ensure first character is capitalized if it starts with lowercase letter (preserving 'bps' if utterance starts with it? No, sentence start capitalized unless already uppercase)
+    # Capitalize sentence start unless it begins with lowercase unit like 'bps'
     if text and text[0].islower() and not text.startswith("bps "):
         text = text[0].upper() + text[1:]
 

@@ -1,4 +1,4 @@
-"""Reproducible Baseline vs. Optimized streaming benchmark on all 8 evaluation sentences."""
+"""Runs Baseline vs. Optimized streaming benchmark on the 8 evaluation sentences."""
 
 from __future__ import annotations
 

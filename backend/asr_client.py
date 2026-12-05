@@ -1,4 +1,4 @@
-"""Multi-provider streaming ASR client with X-Y cursor latency, LocalAgreement stability, and fallback."""
+"""Streaming ASR clients (Deepgram Nova-3, Sarvam realtime, local faster-whisper) + latency tracking."""
 
 from __future__ import annotations
 
@@ -29,7 +29,6 @@ EventCallback = Callable[[dict], Awaitable[None]]
 
 
 def compute_rms_int16(pcm_chunk: bytes) -> float:
-    """Compute RMS amplitude for a 16-bit signed little-endian PCM buffer."""
     if len(pcm_chunk) < 2:
         return 0.0
     usable = len(pcm_chunk) - (len(pcm_chunk) % 2)
@@ -40,7 +39,7 @@ def compute_rms_int16(pcm_chunk: bytes) -> float:
 
 
 class LocalAgreementTracker:
-    """Nguyen et al. (2020) LocalAgreement-2 interim stability tracker."""
+    """Keeps track of the stable prefix across consecutive interim hypotheses to reduce flicker."""
 
     def __init__(self) -> None:
         self._prev_words: list[str] = []
@@ -48,7 +47,6 @@ class LocalAgreementTracker:
         self.revisions_count: int = 0
 
     def update(self, hypothesis: str) -> tuple[str, str, float]:
-        """Split interim text into (confirmed_stable_prefix, speculative_tail, stability_ratio)."""
         words = hypothesis.strip().split()
         if not words:
             return "", "", 1.0
@@ -76,8 +74,7 @@ class LocalAgreementTracker:
 
 @dataclass(frozen=True)
 class UtteranceTimingSnapshot:
-    """Immutable timing snapshot captured at endpoint trigger so async decoding never races."""
-
+    # Saved when an endpoint fires so async finalization doesn't race with the next utterance.
     onset_ts: float | None
     eos_ts: float | None
     first_chunk_ts: float | None
@@ -87,7 +84,7 @@ class UtteranceTimingSnapshot:
 
 @dataclass
 class UtteranceTelemetry:
-    """Tracks per-utterance timestamps and X - Y streaming cursor lag."""
+    """Per-utterance latency timers and audio-vs-transcript cursor lag."""
 
     audio_bytes_sent: int = 0
     utterance_speech_onset_ts: float | None = None
@@ -131,7 +128,6 @@ class UtteranceTelemetry:
         return ms
 
     def pop_utterance_snapshot(self) -> UtteranceTimingSnapshot:
-        """Capture and reset utterance timing state before dispatching async finalization."""
         snap = UtteranceTimingSnapshot(
             onset_ts=self.utterance_speech_onset_ts,
             eos_ts=self.last_speech_chunk_ts,
@@ -149,7 +145,6 @@ class UtteranceTelemetry:
         self,
         snapshot: UtteranceTimingSnapshot | None = None,
     ) -> tuple[float, float]:
-        """Return (interim_latency_ms, final_latency_ms) and reset per-utterance timers."""
         now = time.perf_counter()
         if snapshot is not None:
             if snapshot.first_interim_emitted and snapshot.first_interim_ms is not None:
@@ -646,12 +641,11 @@ class SarvamStreamSession(BaseStreamSession):
             self._done_event.set()
 
 
-# Shared singleton faster-whisper model cache so startup/session switch has zero reload penalty.
+# Cache loaded faster-whisper model so switching sessions doesn't reload weights.
 _WHISPER_MODELS: dict[str, object] = {}
 
 
 def get_local_whisper_model():
-    """Load, warm up, and cache faster-whisper CPU model for zero-key fallback."""
     from faster_whisper import WhisperModel
 
     model_name = os.getenv("LOCAL_WHISPER_MODEL", "tiny.en")
@@ -665,7 +659,7 @@ def get_local_whisper_model():
             compute_type=compute_type,
             cpu_threads=cpu_threads,
         )
-        # Single warmup pass avoids first-utterance CTranslate2 JIT latency spikes.
+        # Warm up once so the first real utterance doesn't hit cold-start latency
         warmup_audio = np.zeros(int(SAMPLE_RATE * 0.4), dtype=np.float32)
         segs, _ = model.transcribe(
             warmup_audio,

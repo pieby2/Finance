@@ -1,4 +1,4 @@
-"""Unit tests for context-gated financial normalization and Indian ITN."""
+"""Tests for financial term normalization and Indian number/currency formatting."""
 
 from backend.normalizer import format_indian_number, normalize_financial_text
 

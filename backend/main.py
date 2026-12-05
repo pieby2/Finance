@@ -1,4 +1,4 @@
-"""FastAPI backend serving the live UI, WebSocket streaming ASR, and real-time audio replay."""
+"""FastAPI server for the web UI, WebSocket ASR stream, and audio file replay."""
 
 from __future__ import annotations
 

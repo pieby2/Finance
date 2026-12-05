@@ -1,4 +1,4 @@
-"""Tests for streaming ASR client utilities, replay decoding, and FastAPI endpoints."""
+"""Tests for streaming ASR helpers, WAV resampling, and FastAPI/WebSocket endpoints."""
 
 from __future__ import annotations
 

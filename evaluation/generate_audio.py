@@ -1,4 +1,4 @@
-"""Generate 16 kHz mono PCM16 WAV evaluation clips using Indian-English neural voices."""
+"""Generate 16 kHz mono WAV evaluation clips with edge-tts Indian-English voices."""
 
 from __future__ import annotations
 

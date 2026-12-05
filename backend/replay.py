@@ -1,4 +1,4 @@
-"""Real-time audio replay utilities supporting .wav and .mp3 files at 16 kHz mono PCM16."""
+"""Streams .wav and .mp3 files in real-time 50ms 16kHz mono PCM16 chunks."""
 
 from __future__ import annotations
 
@@ -18,12 +18,11 @@ SAMPLE_WIDTH_BYTES = 2  # 16-bit signed PCM
 
 
 def decode_to_pcm16_16khz(audio_path: str | Path) -> bytes:
-    """Decode any .wav/.mp3/.m4a/.flac file into 16 kHz mono 16-bit signed PCM bytes."""
     path = Path(audio_path)
     if not path.exists():
         raise FileNotFoundError(f"Audio file not found: {path}")
 
-    # Fast zero-overhead path for canonical 16 kHz mono 16-bit PCM WAV files
+    # Skip PyAV resampling if it's already 16kHz mono 16-bit WAV
     if path.suffix.lower() == ".wav":
         try:
             with wave.open(str(path), "rb") as wf:
@@ -59,7 +58,6 @@ def decode_to_pcm16_16khz(audio_path: str | Path) -> bytes:
 
 
 def get_audio_duration_sec(audio_path: str | Path) -> float:
-    """Return exact duration in seconds at 16 kHz mono PCM16."""
     pcm = decode_to_pcm16_16khz(audio_path)
     return len(pcm) / (TARGET_SAMPLE_RATE * SAMPLE_WIDTH_BYTES)
 
@@ -69,7 +67,7 @@ async def stream_audio_realtime(
     chunk_ms: int = 50,
     trailing_silence_ms: int = 450,
 ) -> AsyncIterator[bytes]:
-    """Yield 50 ms 16 kHz mono PCM16 chunks paced accurately against wall-clock time."""
+    """Yield 50ms PCM16 chunks paced to wall-clock time."""
     pcm = decode_to_pcm16_16khz(audio_path)
     if trailing_silence_ms > 0:
         silence_bytes = int(TARGET_SAMPLE_RATE * (trailing_silence_ms / 1000.0)) * SAMPLE_WIDTH_BYTES
@@ -91,5 +89,4 @@ async def stream_audio_realtime(
         if sleep_for > 0:
             await asyncio.sleep(sleep_for)
         else:
-            # Yield event loop control even when slightly behind OS timer granularity
             await asyncio.sleep(0)

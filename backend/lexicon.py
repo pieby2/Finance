@@ -1,4 +1,4 @@
-"""Indian financial terminology lexicon, sector keyterm profiles, and context gates."""
+"""Indian financial terms, sector keyterm lists, and context anchors."""
 
 from __future__ import annotations
 
@@ -8,16 +8,14 @@ from metaphone import doublemetaphone
 
 @dataclass(frozen=True)
 class LexiconEntry:
-    """Canonical financial term with phonetic index and gating rules."""
-
     canonical: str
     aliases: tuple[str, ...] = ()
     requires_context: bool = True
     case_sensitive_keep: bool = True
 
 
-# Sector-scoped keyterms kept comfortably under Deepgram Nova-3's 500-token limit.
-# Supports dynamic mid-stream swapping via WebSocket Configure messages.
+# Keep keyterm lists under Deepgram Nova-3's 500-token limit.
+# Users can also swap sectors mid-stream via WebSocket Configure messages.
 SECTOR_KEYTERMS: dict[str, list[str]] = {
     "all": [
         # Core Metrics & Acronyms
@@ -63,12 +61,11 @@ SECTOR_LABELS: dict[str, str] = {
 
 
 def get_keyterms(sector: str = "all", max_tokens: int = 450) -> list[str]:
-    """Return keyterms for a sector profile capped safely below Nova-3's 500-token limit."""
     terms = SECTOR_KEYTERMS.get(sector, SECTOR_KEYTERMS["all"])
     selected: list[str] = []
     approx_tokens = 0
     for term in terms:
-        # Conservative token estimate: split by whitespace/punctuation + 1 buffer
+        # Rough token count estimate so we stay well below 500 tokens
         est = max(1, len(term.replace("/", " ").replace("&", " ").split()))
         if approx_tokens + est > max_tokens:
             break
@@ -77,7 +74,7 @@ def get_keyterms(sector: str = "all", max_tokens: int = 450) -> list[str]:
     return selected
 
 
-# Canonical financial lexicon entries used for context-gated phonetic + fuzzy correction.
+# Known ASR misrecognitions / spoken variants mapped to canonical financial terms.
 LEXICON_ENTRIES: tuple[LexiconEntry, ...] = (
     # Acronyms & Metrics
     LexiconEntry("EBITDA", ("ebitda", "ebita", "ebidta", "abida", "evita", "bipda", "bitda", "ebit da", "e bit da", "a bit of", "bit of", "a bitter", "e beta"), requires_context=True),
@@ -119,8 +116,7 @@ LEXICON_ENTRIES: tuple[LexiconEntry, ...] = (
 )
 
 
-# Strong financial anchors for context-gated matching within a +/-6 token window
-# (generic English verbs/adjectives are excluded to avoid over-correction in normal prose).
+# Words that indicate we are actually in a financial/market sentence (used in a +/-6 token window).
 STRONG_FINANCIAL_ANCHORS: frozenset[str] = frozenset({
     "ebitda", "pat", "pbt", "nim", "gnpa", "nnpa", "roce", "roe", "casa", "aum",
     "arpu", "capex", "opex", "eps", "cagr", "yoy", "qoq", "bps", "bips",
@@ -135,7 +131,7 @@ STRONG_FINANCIAL_ANCHORS: frozenset[str] = frozenset({
 })
 
 
-# High-risk English homophones that must ONLY convert with strong financial corroboration.
+# Common English homophones that should only convert when strong financial context is around.
 STRICT_CONTEXT_TERMS: frozenset[str] = frozenset({
     "a bit of", "bit of", "a bitter", "neem", "nin", "pat", "om",
     "pe", "beeps", "crow", "crows", "lack", "lacks", "trent",
@@ -144,12 +140,11 @@ STRICT_CONTEXT_TERMS: frozenset[str] = frozenset({
 
 
 def build_phonetic_index() -> dict[str, list[tuple[str, str]]]:
-    """Precompute Double Metaphone keys -> list of (candidate_phrase, canonical_term)."""
     index: dict[str, list[tuple[str, str]]] = {}
     for entry in LEXICON_ENTRIES:
         candidates = {entry.canonical.lower(), *(a.lower() for a in entry.aliases)}
         for cand in candidates:
-            # Index unigram phonetic codes; multi-word candidates use exact/fuzzy phrase lookup
+            # Only index single words here; multi-word phrases use exact lookup
             if " " not in cand and "/" not in cand and "." not in cand:
                 p1, p2 = doublemetaphone(cand)
                 for code in (p1, p2):
