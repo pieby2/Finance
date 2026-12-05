@@ -121,17 +121,19 @@ Both benchmarks below were executed end-to-end on the 8 required evaluation sent
 
 ## 4. Scaling Note: 50–100 Concurrent Live Earnings Calls
 
-To serve **50–100 concurrent live concalls** with sub-second latency and predictable inference cost:
+Right now, `/ws/transcribe` opens one ASR session per WebSocket client. To handle 50–100 concurrent live concalls without latency blowing up or overpaying for inference, I'd change a few things:
 
-1. **Stateless WebSocket Gateway + Sticky Load Balancing**:
-   - Each 16 kHz mono PCM16 audio stream consumes **256 kbps (~32 KB/s)**, or **~3.2 MB/s** aggregate across 100 concurrent calls.
-   - Run 2–4 stateless FastAPI/Uvicorn workers behind an L4 WebSocket load balancer (e.g., NGINX / Envoy / Cloud Run with WebSocket session affinity). The `< 5 ms` Python normalizer (`normalizer.py`) and LocalAgreement tracker run completely in-process with negligible CPU (~1–2% per worker at 100 calls).
-2. **Edge VAD Silence Gating (25–40% Cost Reduction)**:
-   - Run lightweight **Silero VAD** (~1 ms/chunk on CPU) at the gateway before forwarding PCM frames to the cloud ASR WebSocket.
-   - Earnings calls contain substantial operator hold times, Q&A handoffs, and multi-second analyst pauses; dropping non-speech frames after a short 300 ms hangover cuts billed ASR minutes by **25–40%** without hurting perceived latency.
-3. **Dynamic Per-Call Keyterm Injection (Solving the 500-Token Cap)**:
-   - Deepgram Nova-3 limits keyterms to 500 tokens per stream, whereas NSE/BSE span 5,000+ tickers.
-   - When a call starts, query a small call-metadata service for the active company ticker, 5–10 sector peers, and sector KPIs (~50–80 terms, ~120 tokens), and issue WebSocket `Configure` updates whenever a multi-company analyst Q&A mentions a new peer group.
-4. **Tiered Inference Cost Control**:
-   - At ~$0.0077/min for streaming Nova-3, 100 concurrent 1-hour calls cost **~$46.20/hour** (or **~$28–$35/hour** with Silero VAD silence gating).
-   - Route **live interactive analyst sessions** to low-latency cloud streaming (Deepgram Nova-3 / Sarvam Saaras v4) and route **post-call archival / batch transcripts** to self-hosted GPU `faster-whisper` workers (`large-v3-turbo` / `distil-whisper`) on spot L4/T4 GPUs for ~5× lower per-minute batch cost.
+1. **One ASR stream per call, not per viewer (Pub/Sub fan-out):**
+   In equity workflows, multiple analysts often listen to the same earnings call. Instead of tying `create_asr_session` to each client socket, I'd split call ingestion from delivery: one ingestion worker runs a single ASR stream per `call_id`, pushes normalized events to Redis Pub/Sub, and stateless WebSocket gateways fan them out to all listeners. If 500 analysts watch 50 calls, we still only pay for 50 ASR streams.
+
+2. **Region placement and Opus on the uplink:**
+   At 16 kHz mono PCM16, 100 streams take ~3.2 MB/s (~256 kbps each). Using Opus (~24–32 kbps) on the client/bridge uplink cuts ingress bandwidth ~8x. Also, our benchmark hit ~1.06 s first-interim latency partly from India-to-US round trips, so running the ingestion gateways in Mumbai (`ap-south-1`) and routing to APAC/India endpoints (or Sarvam `en-IN` / regional GPU workers) shaves ~150–250 ms of network RTT right away.
+
+3. **Edge VAD gating (without breaking KeepAlive or lag telemetry):**
+   Earnings calls have plenty of operator hold music and Q&A pauses. Running lightweight Silero VAD (~1 ms/chunk on CPU) before forwarding frames to Deepgram drops dead air and usually cuts billed ASR minutes by 25–40%. Two details in this codebase matter here: `DeepgramStreamSession` already sends a `KeepAlive` every 4 s so idle sockets stay open, and `UtteranceTelemetry` would need a wall-clock/dropped-silence offset instead of raw `audio_bytes_sent` so `cursor_lag_ms` stays accurate.
+
+4. **Dynamic keyterms and market-close bursts:**
+   Indian concalls cluster around 3:30–5:30 PM IST, causing sharp traffic spikes. When a call starts, a quick metadata lookup loads the active ticker, 5–10 sector peers, and core KPIs (~100–120 tokens, comfortably under Nova-3's 500-token cap) and swaps them mid-call via `Configure` if Q&A shifts sectors. Each session needs a bounded audio queue (dropping stale frames instead of OOMing workers if an upstream socket stalls) plus circuit-breaker failover across Deepgram, Sarvam, and self-hosted fallback.
+
+5. **Cost control and moving local fallback off the API process:**
+   At ~$0.0077/min for streaming Nova-3, 100 concurrent 1-hour calls cost ~$46/hr (~$28–$35/hr with VAD gating). For fallback or heavier volume, `LocalWhisperStreamSession` cannot stay on FastAPI's CPU threadpool, since 50+ streams would saturate CPU and queue behind each other. I'd move `faster-whisper` (`large-v3-turbo` / `distil-whisper`) onto separate L4 GPU workers with dynamic micro-batching (~15–25 VAD-gated streams per L4, so 3–5 L4s for 100 calls), and also route post-call batch transcripts there instead of paying live streaming rates.
